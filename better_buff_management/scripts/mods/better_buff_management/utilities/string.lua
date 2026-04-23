@@ -1,5 +1,5 @@
 function string.capitalize(self)
-    return self:sub(1,1):upper() .. self:sub(2):lower()
+    return self:sub(1, 1):upper() .. self:sub(2):lower()
 end
 
 function string.is_whitespace(self)
@@ -12,7 +12,7 @@ end
 
 function string.to_snake_case(self)
     local retVal = self:lower()
-    retVal = retVal:gsub(" ", "_")
+    retVal = retVal:gsub(' ', '_')
 
     return retVal
 end
@@ -23,16 +23,13 @@ function string.to_pascal_case(self, delimiter)
     end
 
     local words = {}
+    local count = 0
     for word in self:gmatch('([^' .. delimiter .. ']+)') do
-        table.insert(words, word)
+        count = count + 1
+        words[count] = word:sub(1, 1):upper() .. word:sub(2):lower()
     end
 
-    local retVal = ''
-    for _, word in ipairs(words) do
-        retVal = retVal .. word:capitalize()
-    end
-
-    return retVal
+    return table.concat(words, '')
 end
 
 function string.sanitize(self, pattern)

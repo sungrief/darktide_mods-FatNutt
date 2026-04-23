@@ -17,6 +17,7 @@ local BUFF_DIRECTION_SETTING_ID = 'add_buff_direction'
 local TOGGLE_HIDDEN_SETTING_ID = 'toggle_hidden_buffs'
 local TOGGLE_DEFAULT_BAR_SETTING_ID = 'toggle_default_bar'
 local RESET_SETTIINGS_LOCALIZATION_ID = 'reset_all_settings'
+local REINDEX_CATALOG_LOCALIZATION_ID = 'reindex_buff_catalog'
 
 -- -------------------------------
 -- ------- Local Functions -------
@@ -84,6 +85,12 @@ function SettingsComponent:_update_toggle_default_bar()
     end
 end
 
+function SettingsComponent:_update_reindex_catalog()
+    if Imgui.button(mod:localize(REINDEX_CATALOG_LOCALIZATION_ID)) then
+        mod:reindex_buffs_catalog()
+    end
+end
+
 function SettingsComponent:_update_reset_settings()
     if Imgui.button(mod:localize(RESET_SETTIINGS_LOCALIZATION_ID)) then
         for _, widget in ipairs(self._settings_widgets) do
@@ -102,6 +109,7 @@ function SettingsComponent:update()
     -- self:_update_buff_direction()
     -- self:_update_toggle_hidden()
     self:_update_toggle_default_bar()
+    self:_update_reindex_catalog()
     self:_update_reset_settings()
 end
 

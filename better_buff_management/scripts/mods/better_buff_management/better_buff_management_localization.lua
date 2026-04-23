@@ -26,8 +26,47 @@ return {
     toggle_default_bar = {
         en = 'Toggle default buff bar'
     },
+    enable_recent_buff_observer = {
+        en = 'Observe all buffs for Recent list (higher CPU)'
+    },
+    recent_buffs_display_limit = {
+        en = 'Recent buff line length'
+    },
+    recent_buffs_display_limit_option_5 = {
+        en = '5'
+    },
+    recent_buffs_display_limit_option_10 = {
+        en = '10'
+    },
+    recent_buffs_display_limit_option_15 = {
+        en = '15'
+    },
+    recent_buffs_display_limit_option_20 = {
+        en = '20'
+    },
+    recent_buffs_display_limit_option_25 = {
+        en = '25'
+    },
+    recent_buffs_display_limit_option_30 = {
+        en = '30'
+    },
+    recent_buffs_display_limit_option_35 = {
+        en = '35'
+    },
+    recent_buffs_display_limit_option_40 = {
+        en = '40'
+    },
+    recent_buffs_display_limit_option_45 = {
+        en = '45'
+    },
+    recent_buffs_display_limit_option_50 = {
+        en = '50'
+    },
     reset_all_settings = {
         en = 'Reset all settings'
+    },
+    reindex_buff_catalog = {
+        en = 'Reindex buff catalog'
     },
     create_grouping_button = {
         en = 'Create grouping'
@@ -64,6 +103,15 @@ return {
     },
     unselect_all_icons = {
         en = 'Deselect all'
+    },
+    recently_seen_buffs = {
+        en = 'Recently seen buffs'
+    },
+    clear_recent = {
+        en = 'Clear recent'
+    },
+    recent_buffs_help = {
+        en = 'Click icons to select them, then use Add selected buffs to bar below.'
     },
     select_all_icons = {
         en = 'Select all'

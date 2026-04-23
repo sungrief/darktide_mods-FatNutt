@@ -10,6 +10,82 @@ local VanillaDefinitions = require(
     'scripts/ui/hud/elements/player_buffs/hud_element_player_buffs_definitions'
 )
 
+
+local function _resolve_recent_buff_name(buff_instance)
+    if buff_instance == nil then
+        return nil
+    end
+
+    local buff_template = nil
+    if type(buff_instance.template) == 'function' then
+        buff_template = buff_instance:template()
+    end
+
+    local template_name = buff_template and buff_template.name or nil
+
+    if type(template_name) ~= 'string' or template_name == '' then
+        template_name = buff_instance._template_name
+    end
+
+    if (type(template_name) ~= 'string' or template_name == '') and type(buff_instance.template_name) == 'function' then
+        template_name = buff_instance:template_name()
+    end
+
+    if type(template_name) ~= 'string' or template_name == '' then
+        return nil
+    end
+
+    return template_name
+end
+
+local function _filter_matches_buff(filter, buff_instance)
+    if filter == nil or buff_instance == nil then
+        return false
+    end
+
+    local template_name = _resolve_recent_buff_name(buff_instance)
+    if type(template_name) == 'string' and filter[template_name] then
+        return true
+    end
+
+    local raw_template_name = buff_instance._template_name
+    if type(raw_template_name) == 'string' and filter[raw_template_name] then
+        return true
+    end
+
+    if type(buff_instance.template_name) == 'function' then
+        local fn_template_name = buff_instance:template_name()
+        if type(fn_template_name) == 'string' and filter[fn_template_name] then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function _record_buff_instance(buff_instance)
+    if buff_instance == nil or buff_instance._bbm_recent_recorded then
+        return
+    end
+
+    local template_name = _resolve_recent_buff_name(buff_instance)
+    if template_name then
+        mod:record_recent_buff(template_name)
+        buff_instance._bbm_recent_recorded = true
+    end
+end
+
+local function _clear_array(tbl)
+    if table.clear then
+        table.clear(tbl)
+        return
+    end
+
+    for i = #tbl, 1, -1 do
+        tbl[i] = nil
+    end
+end
+
 -- -------------------------------
 -- --------- Constructor ---------
 -- -------------------------------
@@ -35,6 +111,7 @@ function HudElementBuffBar:init(parent, draw_layer, start_scale, filter)
 
     self._definitions = BuffBarDefinitions
     self._filter = filter
+    self._filtered_buffs_cache = {}
 end
 
 -- -------------------------------
@@ -42,13 +119,17 @@ end
 -- -------------------------------
 
 function HudElementBuffBar:event_player_buff_added(player, buff_instance)
-    if self._filter and self._filter[buff_instance._template_name] then
+    _record_buff_instance(buff_instance)
+
+    if _filter_matches_buff(self._filter, buff_instance) then
         HudElementBuffBar.super.event_player_buff_added(self, player, buff_instance)
     end
 end
 
 function HudElementBuffBar:event_player_buff_stack_added(player, buff_instance)
-    if self._filter and self._filter[buff_instance._template_name] then
+    _record_buff_instance(buff_instance)
+
+    if _filter_matches_buff(self._filter, buff_instance) then
         HudElementBuffBar.super.event_player_buff_stack_added(self, player, buff_instance)
     end
 end
@@ -62,16 +143,24 @@ function HudElementBuffBar:_sync_current_active_buffs(buffs)
         return
     end
 
-    ---@diagnostic disable-next-line: undefined-field
-    local filtered_buffs = table.filter(buffs, function(buff)
-        return self._filter and self._filter[buff._template_name]
-    end)
+    local filter = self._filter
+    local filtered_buffs = self._filtered_buffs_cache
+    _clear_array(filtered_buffs)
 
-    if table.is_nil_or_empty(filtered_buffs) then
-        return
+    local count = 0
+    for i = 1, #buffs do
+        local buff = buffs[i]
+        _record_buff_instance(buff)
+
+        if filter and _filter_matches_buff(filter, buff) then
+            count = count + 1
+            filtered_buffs[count] = buff
+        end
     end
 
-    filtered_buffs = table.to_array(filtered_buffs)
+    if not filter or count == 0 then
+        return
+    end
 
     HudElementBuffBar.super._sync_current_active_buffs(self, filtered_buffs)
 end
@@ -81,6 +170,10 @@ end
 -- -------------------------------
 
 function HudElementBuffBar:draw(dt, t, ui_renderer, render_settings, input_service)
+    if self._is_hidden then
+        return
+    end
+
     if mod:is_in_hub() then
         return
     end
